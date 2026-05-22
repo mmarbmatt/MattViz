@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>viz7 journal</title>
+<link rel="stylesheet" href="/static/viz7.css">
+</head>
+<body>
+<div id="topbar">
+  <span class="logo">viz7</span>
+  <a class="nav-link" href="/chart">chart</a>
+  <a class="nav-link" href="/trading">dashboard</a>
+  <a class="nav-link" href="/screener">pair scanner</a>
+  <a class="nav-link active" href="/journal">journal</a>
+  <span id="status">loading</span>
+  <span id="clock">--:--:-- UTC</span>
+</div>
+
+<div id="journal-bar">
+  <div class="mode-tabs">
+    <button class="mode-btn active" id="btn-simple" onclick="setMode('simple')">Simple</button>
+    <button class="mode-btn" id="btn-pro" onclick="setMode('pro')">Pro</button>
+  </div>
+  <div class="jfilters">
+    <label class="ctrl">
+      <span style="color:#52525b;font-size:10px;text-transform:uppercase;letter-spacing:.05em">Period</span>
+      <select id="f-days" onchange="reload()">
+        <option value="0">All time</option>
+        <option value="7">7 days</option>
+        <option value="30">30 days</option>
+        <option value="90">90 days</option>
+      </select>
+    </label>
+    <label class="ctrl">
+      <span style="color:#52525b;font-size:10px;text-transform:uppercase;letter-spacing:.05em">Symbol</span>
+      <input id="f-symbol" type="text" placeholder="all" style="width:90px">
+    </label>
+    <button onclick="reload()">Refresh</button>
+  </div>
+  <span id="j-updated" class="muted" style="margin-left:auto;font-size:11px;padding-right:12px"></span>
+</div>
+
+<!-- SIMPLE MODE -->
+<div id="view-simple" class="j-view">
+
+  <div class="j-grid">
+    <div class="j-metric">
+      <div class="k">Win Rate</div>
+      <div class="v" id="s-winrate">--</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Profit Factor</div>
+      <div class="v" id="s-pf">--</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Total PnL</div>
+      <div class="v" id="s-pnl">--</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Total Trades</div>
+      <div class="v" id="s-trades">--</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Avg Win</div>
+      <div class="v pos" id="s-avgwin">--</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Avg Loss</div>
+      <div class="v neg" id="s-avgloss">--</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Best Trade</div>
+      <div class="v" id="s-best">--</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Worst Trade</div>
+      <div class="v" id="s-worst">--</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Avg Trade PnL</div>
+      <div class="v" id="s-avg">--</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Streak</div>
+      <div class="v" id="s-streak">--</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Gross Profit</div>
+      <div class="v pos" id="s-gprofit">--</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Total Fees Paid</div>
+      <div class="v neg" id="s-fees">--</div>
+    </div>
+  </div>
+
+  <div class="j-section">
+    <div class="j-section-head">Recent Closed Trades</div>
+    <div class="j-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="left">Time (UTC)</th>
+            <th class="left">Symbol</th>
+            <th class="left">Position</th>
+            <th>Close Price</th>
+            <th>Size</th>
+            <th>Net PnL</th>
+          </tr>
+        </thead>
+        <tbody id="trades-body"></tbody>
+      </table>
+      <div id="trades-empty" class="empty">No closed trades found — try "All time" or widen your filter.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- PRO MODE -->
+<div id="view-pro" class="j-view" style="display:none">
+
+  <div class="j-grid j-grid-wide">
+    <div class="j-metric">
+      <div class="k">Sharpe Ratio</div>
+      <div class="v" id="p-sharpe">--</div>
+      <div class="k j-sub">annualized</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Sortino Ratio</div>
+      <div class="v" id="p-sortino">--</div>
+      <div class="k j-sub">annualized</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Calmar Ratio</div>
+      <div class="v" id="p-calmar">--</div>
+      <div class="k j-sub">return / max DD</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Max Drawdown</div>
+      <div class="v neg" id="p-mdd">--</div>
+      <div class="k j-sub" id="p-mdd-pct">--</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Kelly %</div>
+      <div class="v" id="p-kelly">--</div>
+      <div class="k j-sub">optimal position size</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Expectancy</div>
+      <div class="v" id="p-exp">--</div>
+      <div class="k j-sub">per trade (USDT)</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Recovery Factor</div>
+      <div class="v" id="p-rec">--</div>
+      <div class="k j-sub">net PnL / max DD</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">VaR 95%</div>
+      <div class="v" id="p-var">--</div>
+      <div class="k j-sub">daily worst-case</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Avg R-Multiple</div>
+      <div class="v" id="p-r">--</div>
+      <div class="k j-sub">avg risk units earned</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Max Win Streak</div>
+      <div class="v pos" id="p-wstreak">--</div>
+      <div class="k j-sub">consecutive wins</div>
+    </div>
+    <div class="j-metric">
+      <div class="k">Max Loss Streak</div>
+      <div class="v neg" id="p-lstreak">--</div>
+      <div class="k j-sub">consecutive losses</div>
+    </div>
+  </div>
+
+  <div class="j-chart-section">
+    <div class="j-section-head">Equity Curve (cumulative net PnL)</div>
+    <canvas id="equity-chart" height="160"></canvas>
+  </div>
+
+  <div class="j-two-col">
+    <div class="j-col">
+      <div class="j-section-head">Performance by Symbol</div>
+      <div class="j-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="left">Symbol</th>
+              <th>Trades</th>
+              <th>Win Rate</th>
+              <th>Net PnL</th>
+            </tr>
+          </thead>
+          <tbody id="sym-body"></tbody>
+        </table>
+        <div id="sym-empty" class="empty">No data.</div>
+      </div>
+    </div>
+    <div class="j-col">
+      <div class="j-section-head">Long vs Short</div>
+      <div class="j-side-breakdown" id="side-breakdown"></div>
+      <div class="j-section-head" style="margin-top:1px">PnL by Weekday</div>
+      <canvas id="weekday-chart" height="110"></canvas>
+    </div>
+  </div>
+
+  <div class="j-chart-section">
+    <div class="j-section-head">PnL by Hour of Day (UTC)</div>
+    <canvas id="hour-chart" height="110"></canvas>
+  </div>
+
+</div>
+
+<script src="/static/journal.js"></script>
+</body>
+</html>

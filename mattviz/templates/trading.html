@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>viz7 trading</title>
+<link rel="stylesheet" href="/static/viz7.css">
+</head>
+<body>
+<div id="topbar">
+  <span class="logo">viz7</span>
+  <a class="nav-link" href="/chart">chart</a>
+  <a class="nav-link active" href="/trading">dashboard</a>
+  <a class="nav-link" href="/screener">pair scanner</a>
+  <a class="nav-link" href="/journal">journal</a>
+  <span id="status">connecting</span>
+  <span id="clock">--:--:-- UTC</span>
+</div>
+
+<div id="summary">
+  <div class="metric"><div class="k">symbol</div><div class="v" id="m-symbol">--</div></div>
+  <div class="metric"><div class="k">mid / spread</div><div class="v" id="m-mid">--</div></div>
+  <div class="metric"><div class="k">open orders</div><div class="v" id="m-orders">0</div></div>
+  <div class="metric"><div class="k">position</div><div class="v" id="m-position">--</div></div>
+  <div class="metric"><div class="k">net pnl</div><div class="v" id="m-pnl">--</div></div>
+  <div class="metric"><div class="k">bias</div><div class="v" id="m-bias">--</div></div>
+</div>
+
+<main id="trading-grid">
+  <section class="panel pnl-panel">
+    <div class="panel-head"><h2>PnL</h2><span id="pnl-breakdown">--</span></div>
+    <canvas id="pnl-chart"></canvas>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Positions</h2><span id="positions-count">0</span></div>
+    <table>
+      <thead><tr><th class="left">side</th><th>qty</th><th>entry</th><th>mark</th><th>uPnL</th><th>lev</th></tr></thead>
+      <tbody id="positions-body"></tbody>
+    </table>
+    <div id="positions-empty" class="empty">No open BloFin position.</div>
+  </section>
+  <section class="panel orders-panel">
+    <div class="panel-head"><h2>Open Orders</h2><span id="orders-count">0</span></div>
+    <table>
+      <thead><tr><th class="left">side</th><th>price</th><th>size</th><th>type</th><th class="left">id</th><th>source</th></tr></thead>
+      <tbody id="orders-body"></tbody>
+    </table>
+    <div id="orders-empty" class="empty">No open orders.</div>
+  </section>
+  <section class="panel fills-panel">
+    <div class="panel-head"><h2>Recent Fills</h2><span id="fills-count">0</span></div>
+    <table>
+      <thead><tr><th class="left">time</th><th class="left">side</th><th>price</th><th>size</th><th>fee</th><th>pnl</th></tr></thead>
+      <tbody id="fills-body"></tbody>
+    </table>
+    <div id="fills-empty" class="empty">No recent fills.</div>
+  </section>
+</main>
+
+<script src="/static/trading.js"></script>
+</body>
+</html>

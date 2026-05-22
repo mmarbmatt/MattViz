@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>viz7 chart</title>
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<link rel="stylesheet" href="/static/viz7.css">
+</head>
+<body>
+<div id="topbar">
+  <span class="logo">viz7</span>
+  <a class="nav-link active" href="/chart">chart</a>
+  <a class="nav-link" href="/trading">dashboard</a>
+  <a class="nav-link" href="/screener">pair scanner</a>
+  <a class="nav-link" href="/journal">journal</a>
+  <span id="status">connecting</span>
+  <span id="clock">--:--:-- UTC</span>
+</div>
+
+<div id="chart-controls">
+  <label class="ctrl">symbol <input id="symbol-input" type="text" value="" autocomplete="off"></label>
+  <button class="tf active" data-interval="5" data-window="1800">5s</button>
+  <button class="tf" data-interval="15" data-window="3600">15s</button>
+  <button class="tf" data-interval="30" data-window="7200">30s</button>
+  <button class="tf" data-interval="60" data-window="14400">1m</button>
+  <button class="tf" data-interval="300" data-window="86400">5m</button>
+  <button class="tf" data-interval="900" data-window="172800">15m</button>
+  <button class="tf" data-interval="3600" data-window="604800">1h</button>
+  <button id="reload-chart" type="button">refresh</button>
+  <span id="chart-note">orders are lines, fills are dots</span>
+</div>
+
+<main id="chart-page">
+  <section id="chart-stack">
+    <div id="main-chart"></div>
+    <div id="pnl-pane">
+      <div id="pnl-head">
+        <span>our pnl</span>
+        <b id="pnl-net">--</b>
+        <span id="pnl-detail">--</span>
+      </div>
+      <div id="pnl-chart-pane"></div>
+    </div>
+  </section>
+  <aside id="chart-side">
+    <div class="side-block">
+      <div class="side-head">market</div>
+      <div class="side-metrics">
+        <div><span>mid</span><b id="side-mid">--</b></div>
+        <div><span>spread</span><b id="side-spread">--</b></div>
+        <div><span>orders</span><b id="side-orders">0</b></div>
+        <div><span>fills</span><b id="side-fills">0</b></div>
+      </div>
+    </div>
+    <div class="side-block">
+      <div class="side-head">positions</div>
+      <div id="chart-positions" class="position-list"></div>
+    </div>
+    <div class="side-block grow">
+      <div class="side-head">open orders</div>
+      <table>
+        <thead><tr><th class="left">side</th><th>price</th><th>size</th></tr></thead>
+        <tbody id="chart-orders"></tbody>
+      </table>
+    </div>
+    <div class="side-block grow">
+      <div class="side-head">fills</div>
+      <table>
+        <thead><tr><th class="left">side</th><th>price</th><th>size</th></tr></thead>
+        <tbody id="chart-fills"></tbody>
+      </table>
+    </div>
+  </aside>
+</main>
+
+<script src="/static/chart.js"></script>
+</body>
+</html>

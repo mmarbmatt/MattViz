@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>viz7 pair scanner</title>
+<link rel="stylesheet" href="/static/viz7.css">
+</head>
+<body>
+<div id="topbar">
+  <span class="logo">viz7</span>
+  <a class="nav-link" href="/chart">chart</a>
+  <a class="nav-link" href="/trading">dashboard</a>
+  <a class="nav-link active" href="/screener">pair scanner</a>
+  <a class="nav-link" href="/journal">journal</a>
+  <span id="status">connecting</span>
+  <span id="clock">--:--:-- UTC</span>
+</div>
+
+<div id="summary">
+  <div class="metric"><div class="k">pairs</div><div class="v" id="metric-count">0</div></div>
+  <div class="metric"><div class="k">profitable</div><div class="v pos" id="metric-profitable">0</div></div>
+  <div class="metric"><div class="k">best edge</div><div class="v" id="metric-edge">--</div></div>
+  <div class="metric"><div class="k">required base</div><div class="v" id="metric-required">--</div></div>
+  <div class="metric"><div class="k">last update</div><div class="v" id="metric-age">--</div></div>
+  <div class="metric"><div class="k">venue</div><div class="v">BloFin</div></div>
+</div>
+
+<div id="controls">
+  <label class="ctrl">search <input id="filter-search" type="search" autocomplete="off"></label>
+  <label class="ctrl">min vol <input id="filter-volume" type="number" min="0" step="1000" value="100000"></label>
+  <label class="ctrl">min excess bps <input id="filter-edge" type="number" step="0.1" value="0"></label>
+  <label class="ctrl"><input id="filter-profitable" type="checkbox" checked> profitable</label>
+  <button id="refresh-btn" type="button">refresh</button>
+</div>
+
+<div id="table-wrap">
+  <table class="wide">
+    <thead>
+      <tr>
+        <th class="left" data-sort="product_id">pair</th>
+        <th data-sort="score">score</th>
+        <th data-sort="excess_bps">excess</th>
+        <th data-sort="spread_bps">spread</th>
+        <th data-sort="quote_volume_24h">24h quote</th>
+        <th data-sort="edge_pool_usdt">edge pool</th>
+        <th data-sort="price">mid</th>
+        <th data-sort="bid">bid</th>
+        <th data-sort="ask">ask</th>
+        <th data-sort="tick_bps">tick</th>
+        <th data-sort="min_notional">min order</th>
+        <th data-sort="max_leverage">max lev</th>
+      </tr>
+    </thead>
+    <tbody id="screener-body"></tbody>
+  </table>
+  <div id="empty" class="empty">No matching pairs.</div>
+</div>
+
+<script src="/static/screener.js"></script>
+</body>
+</html>
