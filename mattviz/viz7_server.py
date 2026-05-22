@@ -12,9 +12,7 @@ from collections import defaultdict, deque
 from functools import wraps
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-import queue as _queue_mod
-
-from flask import Flask, Response, jsonify, redirect, render_template, request, session, stream_with_context, url_for
+from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 
@@ -581,14 +579,6 @@ def _ledger_counts() -> Dict[str, Any]:
 
 
 _warm_ledger_async()
-
-# ── Order book engine ─────────────────────────────────────────────────────────
-try:
-    import ob_server as _ob
-    _ob.start()
-except Exception as _ob_exc:
-    _ob = None  # type: ignore
-    app.logger.warning("ob_server unavailable: %s", _ob_exc)
 
 
 def _raw_volume(row: Dict[str, Any]) -> Optional[float]:
@@ -1374,41 +1364,6 @@ def api_journal():
         "daily_summary": daily_summary,
         "recent_trades": recent,
     })
-
-
-@app.route("/orderbook")
-@require_auth
-def orderbook_page():
-    return render_template("orderbook.html")
-
-
-@app.route("/api/ob/stream")
-@require_auth
-def ob_stream():
-    if _ob is None:
-        return jsonify({"success": False, "error": "ob_server not loaded"}), 503
-
-    def generate():
-        q = _ob.subscribe()
-        try:
-            for msg in _ob.get_initial_state():
-                yield f"data: {json.dumps(msg)}\n\n"
-            while True:
-                try:
-                    data = q.get(timeout=20)
-                    yield f"data: {data}\n\n"
-                except _queue_mod.Empty:
-                    yield ": keepalive\n\n"
-        except GeneratorExit:
-            pass
-        finally:
-            _ob.unsubscribe(q)
-
-    return Response(
-        stream_with_context(generate()),
-        mimetype="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-    )
 
 
 if __name__ == "__main__":
